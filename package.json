@@ -4,7 +4,7 @@
   "description": "Biani Markdown Studio — app desktop xem và soạn Markdown",
   "author": "TuyenNV",
   "private": true,
-  "version": "2.11.0",
+  "version": "2.11.1",
   "type": "module",
   "main": "dist/main/index.js",
   "packageManager": "pnpm@12.16.1",

@@ -3,6 +3,12 @@
 All notable changes to the desktop app are documented here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [SemVer](https://semver.org/).
 
 
+## [2.11.1] - 2026-12-17
+
+### Fixed
+
+- While a menu is open, pressing and holding on an empty part of the top menu bar moves the window again (the menu no longer closes instead).
+
 ## [2.11.0] - 2026-12-17
 
 ### Changed
