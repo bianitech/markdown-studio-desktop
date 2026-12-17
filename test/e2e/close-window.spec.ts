@@ -70,14 +70,21 @@ test('Tab dirty, đóng cửa sổ, chọn Đóng không lưu → cửa sổ đ�
     await closed;
 });
 
-test('Main menu là vùng kéo cửa sổ; mọi nút trên Main menu và dialog nằm trong vùng no-drag', async () => {
+test('Main menu là vùng kéo cửa sổ; Window Controls Overlay chừa chỗ cho nút cửa sổ; mọi nút nằm trong vùng no-drag', async () => {
     const launched = await launchApp();
     app = launched.app;
     const { page } = launched;
 
     const result = await page.locator('.mainmenu').evaluate((menu) => {
+        const wco = (
+            navigator as Navigator & {
+                windowControlsOverlay?: { visible: boolean; getTitlebarAreaRect(): DOMRect };
+            }
+        ).windowControlsOverlay;
+        const rect = wco?.getTitlebarAreaRect();
+        const buttons = Array.from(menu.querySelectorAll('button'));
         const menuRegion = getComputedStyle(menu).getPropertyValue('app-region').trim();
-        const uncovered = Array.from(menu.querySelectorAll('button'))
+        const uncovered = buttons
             .filter((btn) => {
                 for (let el: Element | null = btn; el && el !== menu; el = el.parentElement) {
                     if (getComputedStyle(el).getPropertyValue('app-region').trim() === 'no-drag') return false;
@@ -85,11 +92,32 @@ test('Main menu là vùng kéo cửa sổ; mọi nút trên Main menu và dialog
                 return true;
             })
             .map((btn) => btn.getAttribute('aria-label') || btn.className);
-        return { menuRegion, uncovered };
+        const overlapping = rect
+            ? buttons
+                  .filter((btn) => {
+                      const box = btn.getBoundingClientRect();
+                      return box.width > 0 && (box.left < rect.x || box.right > rect.x + rect.width);
+                  })
+                  .map((btn) => btn.getAttribute('aria-label') || btn.className)
+            : ['missing-titlebar-rect'];
+        return {
+            menuRegion,
+            uncovered,
+            overlayVisible: wco?.visible ?? false,
+            overlayRect: rect ? { x: rect.x, width: rect.width, height: rect.height } : null,
+            innerWidth: window.innerWidth,
+            overlapping,
+        };
     });
 
     expect(result.menuRegion).toBe('drag');
     expect(result.uncovered).toEqual([]);
+    expect(result.overlayVisible).toBe(true);
+    expect(result.overlayRect).not.toBeNull();
+    expect(result.overlayRect!.width).toBeGreaterThan(0);
+    expect(result.overlayRect!.width).toBeLessThan(result.innerWidth);
+    expect(result.overlayRect!.height).toBe(process.platform === 'darwin' ? 44 : 43);
+    expect(result.overlapping).toEqual([]);
 
     // Mở hộp thoại Giới thiệu qua chip phiên bản → dialog phải có app-region: no-drag
     await page.locator('.mainmenu__version').click();
