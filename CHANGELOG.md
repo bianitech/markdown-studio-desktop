@@ -2,20 +2,19 @@
 
 All notable changes to the desktop app are documented here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [SemVer](https://semver.org/).
 
-<<<<<<< HEAD
+
 ## [2.11.0] - 2026-12-17
 
 ### Changed
 
 - The desktop source is now published to its own repository (`bianitech/markdown-studio-desktop`) with `task desktop:push`.
 - The desktop app version now matches the web app version (jumps from 0.7.x to 2.11.0).
-=======
+
 ## [0.8.0] - 2026-12-16
 
 ### Added
 
 - On macOS the separate native window title bar is now merged into the app's 44px top menu, placing the traffic-light window buttons inline on the left so the top bar matches the light/dark theme and can be dragged to move the window.
->>>>>>> 399a55d0f78959701494abf7186a3613f7e0b8e9
 
 ## [0.7.0] - 2026-12-14
 
