@@ -1,0 +1,98 @@
+import { expect, test } from '@playwright/test';
+import type { ElectronApplication, Page } from '@playwright/test';
+import { launchApp, openFakeFile, stubMessageBox } from './helpers.js';
+
+let app: ElectronApplication;
+
+test.afterEach(async () => {
+    await app?.close();
+});
+
+/** Mở file rồi gõ ở raw edit → Tab dirty; gõ phím cũng tạo user activation mà Chromium cần để tôn trọng beforeunload */
+async function makeDirtyTab(page: Page): Promise<void> {
+    await openFakeFile(app, page, '# A\n');
+    await page.getByRole('group', { name: 'Chế độ' }).getByRole('button', { name: 'Sửa mã' }).click();
+    await page.locator('.editor-host .cm-content').first().click();
+    await page.keyboard.type('more');
+    await expect(page.getByRole('tab', { name: /test\.md/ }).getByRole('img', { name: 'Chưa lưu' })).toBeVisible();
+}
+
+const closeWindow = (electronApp: ElectronApplication) =>
+    electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.close());
+
+test('Tab dirty, đóng cửa sổ, chọn Huỷ → hỏi xác nhận, cửa sổ vẫn mở (GBR-004)', async () => {
+    const launched = await launchApp();
+    app = launched.app;
+    await makeDirtyTab(launched.page);
+    const messageBoxCalls = await stubMessageBox(app, 1);
+
+    await closeWindow(app);
+
+    await expect.poll(messageBoxCalls).toBe(1);
+    expect(launched.page.isClosed()).toBe(false);
+    // Cho afterEach đóng được app (Tab vẫn dirty)
+    await stubMessageBox(app, 0);
+});
+
+test('Settings English + Dark trong app → hộp thoại đóng cửa sổ tiếng Anh, nativeTheme tối', async () => {
+    const launched = await launchApp();
+    app = launched.app;
+    const { page } = launched;
+    // Settings do zustand persist lưu ở localStorage key 'settings'; openFakeFile reload → bootstrap áp và gửi sang Main
+    await page.evaluate(() => localStorage.setItem('settings', JSON.stringify({ state: { language: 'en', theme: 'dark' }, version: 0 })));
+    await openFakeFile(app, page, '# A\n', 'Open file…');
+    await expect.poll(() => app.evaluate(({ nativeTheme }) => nativeTheme.themeSource)).toBe('dark');
+
+    await page.getByRole('group', { name: 'Mode' }).getByRole('button', { name: 'Raw edit' }).click();
+    await page.locator('.editor-host .cm-content').first().click();
+    await page.keyboard.type('more');
+    const messageBoxCalls = await stubMessageBox(app, 1);
+
+    await closeWindow(app);
+
+    await expect.poll(messageBoxCalls).toBe(1);
+    expect(await app.evaluate(() => (globalThis as { lastMessageBox?: string }).lastMessageBox)).toBe(
+        'Some documents have unsaved changes. Close and discard them?',
+    );
+    await stubMessageBox(app, 0);
+});
+
+test('Tab dirty, đóng cửa sổ, chọn Đóng không lưu → cửa sổ đóng (GBR-004)', async () => {
+    const launched = await launchApp();
+    app = launched.app;
+    await makeDirtyTab(launched.page);
+    // Không đếm số lần gọi: app thoát theo cửa sổ. Không có hộp thoại thì beforeunload giữ cửa sổ → test hết giờ
+    await stubMessageBox(app, 0);
+    const closed = launched.page.waitForEvent('close');
+
+    await closeWindow(app);
+
+    await closed;
+});
+
+test('Main menu là vùng kéo cửa sổ; mọi nút trên Main menu và dialog nằm trong vùng no-drag', async () => {
+    const launched = await launchApp();
+    app = launched.app;
+    const { page } = launched;
+
+    const result = await page.locator('.mainmenu').evaluate((menu) => {
+        const menuRegion = getComputedStyle(menu).getPropertyValue('app-region').trim();
+        const uncovered = Array.from(menu.querySelectorAll('button'))
+            .filter((btn) => {
+                for (let el: Element | null = btn; el && el !== menu; el = el.parentElement) {
+                    if (getComputedStyle(el).getPropertyValue('app-region').trim() === 'no-drag') return false;
+                }
+                return true;
+            })
+            .map((btn) => btn.getAttribute('aria-label') || btn.className);
+        return { menuRegion, uncovered };
+    });
+
+    expect(result.menuRegion).toBe('drag');
+    expect(result.uncovered).toEqual([]);
+
+    // Mở hộp thoại Giới thiệu qua chip phiên bản → dialog phải có app-region: no-drag
+    await page.locator('.mainmenu__version').click();
+    const dialogRegion = await page.locator('dialog.dialog').evaluate((el) => getComputedStyle(el).getPropertyValue('app-region').trim());
+    expect(dialogRegion).toBe('no-drag');
+});

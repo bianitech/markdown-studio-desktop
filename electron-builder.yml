@@ -1,0 +1,57 @@
+appId: vn.biani.markdown-studio
+productName: Biani Markdown Studio
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**/*
+  - package.json
+# Bundle của pwa: Main process đọc ở process.resourcesPath/pwa
+extraResources:
+  - from: ../pwa/dist
+    to: pwa
+# Đăng ký mở file Markdown (Open With, double-click); đuôi khớp EXTENSIONS ở src/main/ipc/file.ts
+fileAssociations:
+  - ext: [md, markdown, mdown]
+    name: Markdown
+    description: Markdown Document
+    mimeType: text/markdown
+    role: Editor
+# Electron Fuses (GBR-011): exe của app không chạy được như Node. runAsNode: false còn để app mở được khi
+# process cha có ELECTRON_RUN_AS_NODE=1 (VS Code extension host gọi "Open with default application")
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
+win:
+  target: nsis
+# Installer dạng wizard; trang Welcome thêm ở build/installer.nsh
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  menuCategory: Biani Markdown Studio
+mac:
+  target: dmg
+  category: public.app-category.productivity
+  # macOS gợi ý app trong Open With theo UTI; fileAssociations chỉ sinh CFBundleTypeExtensions.
+  # Khai báo import UTI để máy chưa có app nào khai báo net.daringfireball.markdown vẫn nhận .md đúng loại
+  extendInfo:
+    CFBundleDocumentTypes:
+      - CFBundleTypeName: Markdown Document
+        CFBundleTypeRole: Editor
+        LSHandlerRank: Default
+        LSItemContentTypes: [net.daringfireball.markdown]
+    UTImportedTypeDeclarations:
+      - UTTypeIdentifier: net.daringfireball.markdown
+        UTTypeDescription: Markdown Document
+        UTTypeConformsTo: [public.plain-text]
+        UTTypeTagSpecification:
+          public.filename-extension: [md, markdown, mdown]
+          public.mime-type: [text/markdown]
+linux:
+  target:
+    - AppImage
+    - deb
+  category: Office
+  maintainer: TuyenNV

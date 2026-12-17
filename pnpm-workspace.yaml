@@ -1,0 +1,4 @@
+allowBuilds:
+  electron: true
+  # Chỉ dùng cho target Squirrel.Windows; app dùng nsis
+  electron-winstaller: false
