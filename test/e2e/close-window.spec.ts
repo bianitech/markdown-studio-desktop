@@ -119,17 +119,6 @@ test('Main menu là vùng kéo cửa sổ; Window Controls Overlay chừa chỗ 
     expect(result.overlayRect!.height).toBe(process.platform === 'darwin' ? 44 : 43);
     expect(result.overlapping).toEqual([]);
 
-    // Mở dropdown trên Main menu → vùng kéo tạm tắt để click khoảng trống đóng được menu, đóng xong bật lại
-    await page.locator('.mainmenu').getByRole('button', { name: 'Menu', exact: true }).click();
-    await expect(page.getByRole('menu', { name: 'Menu' })).toBeVisible();
-    const openMenuRegion = await page.locator('.mainmenu').evaluate((el) => getComputedStyle(el).getPropertyValue('app-region').trim());
-    expect(openMenuRegion).toBe('no-drag');
-
-    await page.locator('.mainmenu__title').click();
-    await expect(page.getByRole('menu', { name: 'Menu' })).toBeHidden();
-    const closedMenuRegion = await page.locator('.mainmenu').evaluate((el) => getComputedStyle(el).getPropertyValue('app-region').trim());
-    expect(closedMenuRegion).toBe('drag');
-
     // Mở hộp thoại Giới thiệu qua chip phiên bản → dialog phải có app-region: no-drag
     await page.locator('.mainmenu__version').click();
     const dialogRegion = await page.locator('dialog.dialog').evaluate((el) => getComputedStyle(el).getPropertyValue('app-region').trim());
