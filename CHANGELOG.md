@@ -2,6 +2,16 @@
 
 All notable changes to the desktop app are documented here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [SemVer](https://semver.org/).
 
+## [2.11.4] - 2026-12-18
+
+### Fixed
+
+- On Linux, the open app window is grouped with the app's launcher entry, so the dock and taskbar show the right icon and name.
+
+### Changed
+
+- Installer file names no longer contain the version (for example `Biani-Markdown-Studio-Setup.exe`), so a download link to the latest release always points to the newest installer.
+
 ## [2.11.3] - 2026-12-18
 
 ### Fixed

@@ -31,6 +31,10 @@ nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
   menuCategory: Biani Markdown Studio
+  # Tên Installer không có version để link .../releases/latest/download/<tên> luôn trỏ bản mới nhất
+  artifactName: Biani-Markdown-Studio-Setup.${ext}
+dmg:
+  artifactName: Biani-Markdown-Studio.${ext}
 mac:
   target: dmg
   category: public.app-category.productivity
@@ -55,3 +59,9 @@ linux:
     - deb
   category: Office
   maintainer: TuyenNV
+  # Tên file .desktop lấy theo desktopName (package.json) để khớp app_id / WM_CLASS mà Electron đặt cho cửa sổ
+  syncDesktopName: true
+appImage:
+  artifactName: Biani-Markdown-Studio.${ext}
+deb:
+  artifactName: biani-markdown-studio_amd64.${ext}
