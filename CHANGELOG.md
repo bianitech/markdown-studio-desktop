@@ -2,6 +2,11 @@
 
 All notable changes to the desktop app are documented here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [SemVer](https://semver.org/).
 
+## [2.11.2] - 2026-12-18
+
+### Changed
+
+- Installers for Windows, macOS and Linux are now built on GitHub Actions and attached to the GitHub release of each version.
 
 ## [2.11.1] - 2026-12-17
 

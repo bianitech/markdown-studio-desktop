@@ -3,7 +3,7 @@ import type vi from './vi.js';
 export default {
     startup: {
         bundleMissingPackaged: 'The installation is missing files. Please reinstall the app.',
-        bundleMissingDev: 'pwa Bundle not found. Run `task build` first.',
+        bundleMissingDev: 'pwa Bundle not found. Run `task pwa:build` first.',
     },
     closeGuard: {
         message: 'Some documents have unsaved changes. Close and discard them?',

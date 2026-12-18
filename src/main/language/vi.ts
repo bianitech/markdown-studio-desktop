@@ -2,7 +2,7 @@
 export default {
     startup: {
         bundleMissingPackaged: 'Bản cài bị thiếu file. Hãy cài lại ứng dụng.',
-        bundleMissingDev: 'Không tìm thấy Bundle của pwa. Chạy `task build` trước.',
+        bundleMissingDev: 'Không tìm thấy Bundle của pwa. Chạy `task pwa:build` trước.',
     },
     closeGuard: {
         message: 'Có tài liệu chưa lưu. Đóng và bỏ thay đổi?',
