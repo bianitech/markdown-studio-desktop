@@ -2,6 +2,12 @@
 
 All notable changes to the desktop app are documented here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [SemVer](https://semver.org/).
 
+## [2.11.3] - 2026-12-18
+
+### Fixed
+
+- The Linux `.deb` installer can be built again; its package information now links to the project homepage.
+
 ## [2.11.2] - 2026-12-18
 
 ### Changed
