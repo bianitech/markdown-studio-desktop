@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { resolveBundlePath } from '../../../src/main/app-protocol.js';
+import { parseImageUrl, resolveBundlePath } from '../../../src/main/app-protocol.js';
 
 vi.mock('electron', () => ({}));
 
@@ -25,5 +25,21 @@ describe('resolveBundlePath', () => {
         ['mã hoá hỏng', 'app://bundle/%E0%A4%A'],
     ])('%s → null', (_name, url) => {
         expect(resolveBundlePath(root, url)).toBeNull();
+    });
+});
+
+describe('parseImageUrl', () => {
+    it('/@file/{token}/{href mã hoá} → token, href nguyên gốc kể cả ../', () => {
+        const href = '../img/[1] a%20b.png';
+        expect(parseImageUrl(`app://bundle/@file/t1/${encodeURIComponent(href)}`)).toEqual({ token: 't1', href });
+    });
+
+    it.each([
+        ['file của Bundle', 'app://bundle/assets/a.png'],
+        ['host khác', 'app://other/@file/t1/a.png'],
+        ['thừa đoạn', 'app://bundle/@file/t1/img/a.png'],
+        ['mã hoá hỏng', 'app://bundle/@file/t1/%E0%A4%A'],
+    ])('%s → null', (_name, url) => {
+        expect(parseImageUrl(url)).toBeNull();
     });
 });

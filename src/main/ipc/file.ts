@@ -18,6 +18,19 @@ import type { IpcChannel } from '../../shared/ipc.js';
 const EXTENSIONS: readonly string[] = ['.md', '.markdown', '.mdown'];
 // Hộp thoại Open và kéo thả nhận thêm .txt, khớp MARKDOWN_TYPES của pwa
 const OPEN_EXTENSIONS: readonly string[] = [...EXTENSIONS, '.txt'];
+// Ảnh cạnh file đã mở mà App protocol được phục vụ
+const IMAGE_EXTENSIONS: readonly string[] = [
+    '.png',
+    '.apng',
+    '.jpg',
+    '.jpeg',
+    '.gif',
+    '.webp',
+    '.avif',
+    '.bmp',
+    '.ico',
+    '.svg',
+];
 const OPEN_FILTERS = [{ name: 'Markdown', extensions: OPEN_EXTENSIONS.map((ext) => ext.slice(1)) }];
 
 // token → đường dẫn file Main process đã mở: renderer chỉ ghi được vào các file này (GBR-009)
@@ -74,10 +87,10 @@ async function grantAll(files: readonly string[]): Promise<OpenedFile[]> {
 }
 
 /**
- * Đường dẫn file của link tương đối tới file Markdown, tính theo thư mục của base; link khác → null.
- * Renderer không tin cậy: chặn link tuyệt đối, có scheme (file:, http:…) và đuôi khác Markdown (design Mục 4)
+ * Đường dẫn file của href tương đối, tính theo thư mục của base; href khác → null.
+ * Renderer không tin cậy: chặn href tuyệt đối, có scheme (file:, http:…) và đuôi ngoài danh sách (design Mục 4)
  */
-export function resolveLink(base: string, href: unknown): string | null {
+function resolveRelative(base: string, href: unknown, extensions: readonly string[]): string | null {
     if (typeof href !== 'string' || /^([a-z][a-z0-9+.-]*:|[/\\])/i.test(href)) return null;
     let file: string;
     try {
@@ -86,8 +99,19 @@ export function resolveLink(base: string, href: unknown): string | null {
         return null;
     }
     // Sau giải mã vẫn có thể thành tuyệt đối (%2F…, %43:%5C…)
-    if (!isMarkdownPath(file) || path.isAbsolute(file) || /^[a-z]:/i.test(file)) return null;
+    if (!hasExtension(file, extensions) || path.isAbsolute(file) || /^[a-z]:/i.test(file)) return null;
     return path.resolve(path.dirname(base), file);
+}
+
+/** Đường dẫn file của link tương đối tới file Markdown; link khác → null */
+export function resolveLink(base: string, href: unknown): string | null {
+    return resolveRelative(base, href, EXTENSIONS);
+}
+
+/** Đường dẫn ảnh tương đối của file đã cấp token; token lạ hoặc không phải ảnh → null (GBR-009) */
+export function resolveImage(token: string, href: string): string | null {
+    const base = paths.get(token);
+    return base ? resolveRelative(base, href, IMAGE_EXTENSIONS) : null;
 }
 
 /** File Markdown trong argv (Windows/Linux truyền đường dẫn khi mở file bằng app); bỏ đường dẫn exe và tham số của Electron/Chromium */

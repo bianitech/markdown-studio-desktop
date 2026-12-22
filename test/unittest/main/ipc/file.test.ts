@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -182,6 +182,39 @@ describe('resolveLink', () => {
     ])('%s → null', async (href) => {
         const { resolveLink } = await load();
         expect(resolveLink(base, href)).toBeNull();
+    });
+});
+
+describe('resolveImage', () => {
+    async function opened() {
+        const { openFiles, resolveImage } = await load();
+        await openFiles([mdFile]);
+        const token = pendingFrom(TRUSTED)[0]!.token;
+        // Module so theo realpath (macOS: /var → /private/var)
+        return { token, resolveImage, base: realpathSync(dir) };
+    }
+
+    it.each([
+        ['img/a.png', 'img/a.png'],
+        ['../a.SVG', '../a.SVG'],
+        ['wireframes/%5BWF-01%5D%20x.png', 'wireframes/[WF-01] x.png'],
+        ['wireframes/[WF-01] x.png', 'wireframes/[WF-01] x.png'],
+    ])('%s → ảnh theo thư mục của file đã mở', async (href, file) => {
+        const { token, resolveImage, base } = await opened();
+        expect(resolveImage(token, href)).toBe(path.resolve(base, file));
+    });
+
+    it.each(['/x.png', '%2Fx.png', 'C%3A%5Cx.png', 'file:///x.png', 'a.txt', 'a.md', '%E0%A4%A.png'])(
+        '%s → null',
+        async (href) => {
+            const { token, resolveImage } = await opened();
+            expect(resolveImage(token, href)).toBeNull();
+        },
+    );
+
+    it('token chưa cấp → null', async () => {
+        const { resolveImage } = await opened();
+        expect(resolveImage('unknown', 'a.png')).toBeNull();
     });
 });
 

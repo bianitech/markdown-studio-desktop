@@ -4,7 +4,7 @@ import { app, BrowserWindow, dialog } from 'electron';
 import { APP_ORIGIN, registerAppProtocol, registerAppScheme } from './app-protocol.js';
 import { registerCloseGuard } from './close-guard.js';
 import { registerContextMenu } from './context-menu.js';
-import { filesFromArgv, openFiles, registerFileIpc } from './ipc/file.js';
+import { filesFromArgv, openFiles, registerFileIpc, resolveImage } from './ipc/file.js';
 import { getDesktopSettings, registerSettingsIpc } from './ipc/settings.js';
 import { MESSAGES } from './language/index.js';
 import { isAppUrl, registerSecurity } from './security.js';
@@ -56,7 +56,7 @@ app.whenReady().then(() => {
         app.quit();
         return;
     }
-    registerAppProtocol(bundleRoot);
+    registerAppProtocol(bundleRoot, resolveImage);
     registerSecurity(APP_ORIGIN);
     registerSettingsIpc((url) => isAppUrl(url, APP_ORIGIN));
     registerFileIpc((url) => isAppUrl(url, APP_ORIGIN));

@@ -2,6 +2,13 @@
 
 All notable changes to the desktop app are documented here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [SemVer](https://semver.org/).
 
+## [2.11.5] - 2026-12-22
+
+### Fixed
+
+- Images with a path relative to the opened Markdown file are shown in every mode and included in exported files.
+- In the live editor, images written as `![](<path with spaces.png>)` are shown.
+
 ## [2.11.4] - 2026-12-18
 
 ### Fixed
