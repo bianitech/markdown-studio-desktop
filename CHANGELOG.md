@@ -2,6 +2,12 @@
 
 All notable changes to the desktop app are documented here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [SemVer](https://semver.org/).
 
+## [2.11.6] - 2026-12-25
+
+### Fixed
+
+- The "file changed by another program" dialog no longer closes when clicking outside it; choose Reload or Ignore.
+
 ## [2.11.5] - 2026-12-22
 
 ### Fixed

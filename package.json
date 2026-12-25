@@ -6,7 +6,7 @@
   "homepage": "https://github.com/bianitech/markdown-studio-desktop",
   "desktopName": "markdown-studio-desktop.desktop",
   "private": true,
-  "version": "2.11.5",
+  "version": "2.11.6",
   "type": "module",
   "main": "dist/main/index.js",
   "packageManager": "pnpm@12.16.1",
